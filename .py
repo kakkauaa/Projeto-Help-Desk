@@ -23,11 +23,11 @@ def cadastrar_usuario():
             break
         except ValueError:
             print('Numero invalido')
-  emaill = input('Digite seu e-mail:')
+  email = input('Digite seu e-mail:')
   usuario = {
       'nome': name,
       'numero': number,
-      'email': emaill,
+      'email': email,
       'chamados':uschamados,
    }
   usuarios.append(usuario)
