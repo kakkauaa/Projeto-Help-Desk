@@ -4,4 +4,5 @@ conexao = conectar()
 cursor = conexao.cursor()
 class chamado(Base):
     
-def __init__(self)
+def __init__(self):
+    
