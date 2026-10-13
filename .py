@@ -203,11 +203,11 @@ def buscar_chamado():
     conexao.close()
 
 def buscar_usuarios():
-    usuario = str(input('qual o nome do usuario que deseja buscar?'))
+    usuario_id = int(input('qual o id do usuario que deseja buscar?'))
     conexao = conectar()
     cursor = conexao.cursor()
-    sql = "SELECT * FROM usuarios where nome = %s"
-    valores = (usuario,)
+    sql = "SELECT * FROM usuarios where usuarios_id = %s"
+    valores = (usuario_id,)
     cursor.execute(sql, valores)
     aaa = cursor.fetchall()
     for chamados in aaa:
@@ -238,7 +238,7 @@ def editar_chamado():
     conexao.close()
 
 def modificar_usuario():
-    name = str(input('qual o nome do titular do chamado'))
+    usuario_id = int(input('qual o nome do titular do chamado'))
     conexao = conectar()
     cursor = conexao.cursor()
     nome = str(input('qual o novo nome?'))
@@ -248,9 +248,9 @@ def modificar_usuario():
        SET nome = %s,
            email = %s,
            numero = %s
-       WHERE nome = %s
+       WHERE usuarios_id = %s
     """
-    valores = (nome,email, number, name)
+    valores = (nome,email, number, usuario_id)
     cursor.execute(sql, valores)
     conexao.commit()
     cursor.close()
