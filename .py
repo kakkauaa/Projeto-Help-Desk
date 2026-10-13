@@ -40,7 +40,7 @@ def cadastrar_usuario():
           VALUES (%s, %s, %s)
       """
 
-  valores = (name, emaill, number)
+  valores = (name, email, number)
 
   cursor.execute(sql, valores)
 
