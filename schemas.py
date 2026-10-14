@@ -6,3 +6,10 @@ class UsuarioCreate(BaseModel):
     numero: str
 
 
+class ChamadoCreate(BaseModel):
+   tipo_problema : int
+   problema : str
+
+class UpdateStatus(BaseModel):
+    status : str
+   
