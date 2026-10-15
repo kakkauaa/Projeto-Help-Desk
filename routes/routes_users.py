@@ -3,6 +3,7 @@ from schemas import UsuarioCreate
 from banco import conectar
 from mysql.connector import Error
 from fastapi import APIRouter, HTTPException
+from security import password_hash
 router_users = APIRouter(prefix="/users", tags = ["usuarios"])
 
 @router_users.get("/lista")
@@ -39,10 +40,11 @@ def cadastrar_usuario(usuario : UsuarioCreate):
  try:
   conexao = conectar()
   cursor = conexao.cursor(dictionary=True)
-  sql = """ INSERT INTO usuarios (nome, email, numero)
-  VALUES (%s, %s, %s)
+  senha_hash_gerado = password_hash.hash(usuario.senha)
+  sql = """ INSERT INTO usuarios (nome, email, numero, hash_senhas)
+  VALUES (%s, %s, %s, %s)
 """
-  valores = (usuario.nome, usuario.email, usuario.numero)
+  valores = (usuario.nome, usuario.email, usuario.numero, senha_hash_gerado)
   cursor.execute(sql,valores)
   conexao.commit()
   return{"Usuario cadastrado com sucesso!": usuario}
@@ -130,4 +132,30 @@ def modificar_usuario(usuario_id:int, usuario:UsuarioCreate):
    if conexao is not None:
     conexao.close()
 
+@router_users.post("/login")
+def login(usuario : UsuarioLogin):
+ conexao = None
+ cursor = None
+ try:
+  conexao = conectar()
+  cursor = conexao.cursor(dictionary=True)
+  sql = """SELECT (usuarios_id, email, senha_hash)
+  FROM usuarios
+  WHERE email = %s,
+  senha = %s; 
+"""
+  
+  valores = (usuario.email, password_hash.verify(usuario.senha))
+  cursor.execute(sql, valores)
+ except Error as erro:
+  print(f"Não foi possível verificar o login {erro}")
+  raise HTTPException(
+   status_code= 500,
+   detail = "Não foi possível acessar a rota de login"
 
+  )
+ finally:
+  if cursor is not None:
+   cursor.close()
+  if conexao is not None:
+   conexao.close()
