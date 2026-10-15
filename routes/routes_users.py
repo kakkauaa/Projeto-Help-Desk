@@ -4,6 +4,7 @@ from banco import conectar
 from mysql.connector import Error
 from fastapi import APIRouter, HTTPException
 from security import password_hash
+from schemas import UsuarioLogin
 router_users = APIRouter(prefix="/users", tags = ["usuarios"])
 
 @router_users.get("/lista")
@@ -139,19 +140,33 @@ def login(usuario : UsuarioLogin):
  try:
   conexao = conectar()
   cursor = conexao.cursor(dictionary=True)
-  sql = """SELECT (usuarios_id, email, senha_hash)
+  sql = """SELECT usuarios_id, email, hash_senhas
   FROM usuarios
-  WHERE email = %s,
-  senha = %s; 
+  WHERE email = %s
 """
   
-  valores = (usuario.email, password_hash.verify(usuario.senha))
+  valores = (usuario.email,)
   cursor.execute(sql, valores)
+  usuarios = cursor.fetchone()
+  if usuarios is not None:
+   senha_hash_armazenada = usuarios["hash_senhas"]
+   verificacao_senha = password_hash.verify(usuario.senha, senha_hash_armazenada)
+   if verificacao_senha == True:
+    return {"mensagem": "Login bem-sucedido!"}
+   else:
+    raise HTTPException(
+     status_code = 401,
+     detail = "senha inválida")
+  else:
+   raise HTTPException(
+    status_code=401,
+    detail = "Não foi possível encontrar o usuário"
+   )
  except Error as erro:
   print(f"Não foi possível verificar o login {erro}")
   raise HTTPException(
    status_code= 500,
-   detail = "Não foi possível acessar a rota de login"
+   detail = "Email ou senha inválidos"
 
   )
  finally:
