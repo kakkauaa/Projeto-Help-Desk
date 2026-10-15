@@ -4,6 +4,7 @@ class UsuarioCreate(BaseModel):
     nome:str
     email:str
     numero: str
+    senha : str
 
 
 class ChamadoCreate(BaseModel):
@@ -12,4 +13,8 @@ class ChamadoCreate(BaseModel):
 
 class UpdateStatus(BaseModel):
     status : str
-   
+
+
+class UsuarioLogin(BaseModel):
+    email : str
+    senha : str
