@@ -3,8 +3,6 @@ from banco import conectar
 chamados = []
 option = ''
 usuarios = []
-uschamados = []
-aaa = []
 
 def cadastrar_usuario():
   while True:
