@@ -3,8 +3,9 @@ from schemas import UsuarioCreate
 from banco import conectar
 from mysql.connector import Error
 from fastapi import APIRouter, HTTPException
-from security import password_hash
+from security import password_hash, criar_token
 from schemas import UsuarioLogin
+
 router_users = APIRouter(prefix="/users", tags = ["usuarios"])
 
 @router_users.get("/lista")
@@ -15,7 +16,7 @@ def listar_usuarios():
  try:
   conexao = conectar()
   cursor = conexao.cursor(dictionary=True)
-  sql = "SELECT * FROM usuarios"
+  sql =  "SELECT usuarios_id, nome, email, numero FROM usuarios"
   cursor.execute(sql)
   usuarios = cursor.fetchall()
   return{"Usuarios": usuarios}
@@ -48,7 +49,7 @@ def cadastrar_usuario(usuario : UsuarioCreate):
   valores = (usuario.nome, usuario.email, usuario.numero, senha_hash_gerado)
   cursor.execute(sql,valores)
   conexao.commit()
-  return{"Usuario cadastrado com sucesso!": usuario}
+  return{"mensagem":"usuário cadastrado com sucesso"}
 
  except Error as erro:
   if conexao is not None:  
@@ -151,8 +152,15 @@ def login(usuario : UsuarioLogin):
   if usuarios is not None:
    senha_hash_armazenada = usuarios["hash_senhas"]
    verificacao_senha = password_hash.verify(usuario.senha, senha_hash_armazenada)
-   if verificacao_senha == True:
-    return {"mensagem": "Login bem-sucedido!"}
+   if verificacao_senha:
+    token = criar_token({
+        "sub": str(usuarios["usuarios_id"])
+    })
+
+    return {
+        "access_token": token,
+        "token_type": "bearer"
+    }
    else:
     raise HTTPException(
      status_code = 401,
