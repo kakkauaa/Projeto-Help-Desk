@@ -1,20 +1,22 @@
 from pydantic import BaseModel
 
+
 class UsuarioCreate(BaseModel):
-    nome:str
-    email:str
+    nome: str
+    email: str
     numero: str
-    senha : str
+    senha: str
 
 
 class ChamadoCreate(BaseModel):
-   tipo_problema : int
-   problema : str
+    tipo_problema: int
+    problema: str
+
 
 class UpdateStatus(BaseModel):
-    status : str
+    status: str
 
 
 class UsuarioLogin(BaseModel):
-    email : str
-    senha : str
+    email: str
+    senha: str
